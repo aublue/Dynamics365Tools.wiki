@@ -2,7 +2,7 @@
 
 Compare the repository with an environment. Design:
 [ADR 0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md)
-(**live behaviour unverified**).
+(not verified live yet; see the [status matrix](Home#status-matrix)).
 
 ```text
 dvt env [command] [options]

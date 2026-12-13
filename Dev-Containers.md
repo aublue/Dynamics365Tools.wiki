@@ -18,8 +18,14 @@ Files: [`.devcontainer/`](https://github.com/aublue/Dynamics365Tools/tree/main/.
 | `hostRequirements`  | 4 CPUs, 8 GB memory, 32 GB storage                                      | 2 CPUs, 8 GB memory, 32 GB storage                 |
 
 Dev container features are not used, because they download tools at build time without a checksum the project
-controls. VS Code extensions: C# (`ms-dotnettools.csharp`, without C# Dev Kit), ESLint, Prettier, EditorConfig, Vitest
-and OpenTofu (the template omits ESLint and Prettier).
+controls. The `mcr.microsoft.com/devcontainers/*` images were not chosen because they add a second base to keep
+pinned; Azure Linux was not chosen because the official Node.js binaries and most VS Code server tooling target glibc
+distributions with apt. Only `unzip` comes from the distribution's signed package repository.
+
+VS Code extensions: C# (`ms-dotnettools.csharp`, Roslyn language server, without C# Dev Kit, whose license terms limit
+commercial use), ESLint, Prettier, EditorConfig, Vitest and OpenTofu (the template omits ESLint and Prettier). Format
+on save uses Prettier with the repository configuration, the C# formatter with `.editorconfig`, and ESLint fixes on
+explicit save.
 
 ## Using it
 
@@ -67,8 +73,10 @@ there. If you need a user sign-in:
 export DVT_TOKEN_CACHE_UNENCRYPTED=1
 ```
 
-for that shell. The cache is then stored unencrypted in `~/.cache/d365tools` inside the container and is gone when
-the container is removed. The dev container configuration never sets this variable.
+for that shell (`1` or `true` in any case switches it on; every other value keeps it off). The CLI and the stdio
+MCP server read it and log a warning; the cache is then stored unencrypted below `$XDG_CACHE_HOME/d365tools`
+(`~/.cache/d365tools`) inside the container, not on a volume, and is gone when the container is removed. The dev
+container configuration never sets this variable.
 
 ## Checks
 
@@ -84,3 +92,7 @@ builds both images and runs `dotnet`, `node` and `tofu` inside them.
   points outside the workspace.
 - The container has no memory limit of its own.
 - The user token cache inside the container is either absent or unencrypted.
+- The image does not contain the Linux libraries Firefox needs for the MCP screenshot tool; `capture_screenshot`
+  inside the container is not verified ([ADR 0060](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0060-mcp-screenshot-tool.md)).
+- The live smoke tests' optional browser variables (`D365T_LIVE_BROWSER`, `D365T_LIVE_HOST_ADDRESS`,
+  `D365T_LIVE_SCREENSHOTS`) are not forwarded; only the three connection variables are.

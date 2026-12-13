@@ -20,6 +20,8 @@
 **MCP**
 - [MCP Server](MCP-Server)
 - [MCP Tool Reference](MCP-Tool-Reference)
+- [Form tools](MCP-Server#form-tools)
+- [Screenshots](MCP-Server#screenshots)
 
 **Development**
 - [Plug-in Development](Plug-in-Development)

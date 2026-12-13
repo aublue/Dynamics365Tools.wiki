@@ -41,9 +41,20 @@ Both must respect the platform's two-minute limit for plug-ins as well as possib
 | Cluster side         | ASP.NET Core handler SDK (gateway, worker, sync modes), queue behind `IHandlerQueue` (RabbitMQ, Azure Service Bus adapter), KEDA for async workers, HPA for sync handlers, PostgreSQL idempotency store, one Helm chart installed by OpenTofu, OpenTelemetry. |
 | Not chosen           | Dapr and Knative, Azure Functions containers on KEDA, isolation mode none.                                                                                                |
 
-Product owner decisions recorded in the ADR: AWS (EKS), Azure (AKS) and self-hosted Kubernetes are all to be
-supported, with adapters for queue, state store and secret access. The remaining open questions are to be decided
-during implementation and recorded in the ADR before its status changes to Accepted.
+### Target platforms (product decisions)
+
+The product decisions recorded in the ADR settle the target platforms: **AWS (EKS), Azure (AKS) and self-hosted
+Kubernetes are all supported.** Queue, state store and secret access are abstractions with one adapter per platform,
+and OpenTofu has a module per platform:
+
+| Concern       | Self-hosted         | Azure (AKS)         | AWS (EKS)           |
+| ------------- | ------------------- | ------------------- | ------------------- |
+| Queue         | RabbitMQ            | Azure Service Bus   | AWS SQS             |
+| Secret access | Kubernetes secrets  | Azure Key Vault     | AWS Secrets Manager |
+| Infrastructure | OpenTofu module    | OpenTofu module     | OpenTofu module     |
+
+The remaining open questions are decided during implementation and recorded in the ADR before its status changes
+to Accepted.
 
 ## Open questions (from the concept)
 

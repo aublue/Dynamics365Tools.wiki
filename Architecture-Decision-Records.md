@@ -2,7 +2,8 @@
 
 An ADR captures one significant decision: the context, what was decided, the consequences and when to reopen it. ADRs are written in English, numbered sequentially and never deleted; a changed decision is replaced by a new ADR and the old one is marked as superseded. The index in the repository: [docs/adr/README.md](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/README.md).
 
-Status values: **Proposed** (depends on a spike or review), **Accepted**, **Superseded**. Some accepted ADRs carry a qualifier such as *live behaviour unverified* or *preliminary*. Number 0056 is not used.
+Status values: **Proposed** (depends on a spike or review), **Accepted**, **Superseded**. Some accepted ADRs carry a qualifier such as *preliminary*. Which parts are verified against a real server is
+listed in the [status matrix](Home#status-matrix).
 
 | ADR | Title | Status |
 | --- | ----- | ------ |
@@ -51,19 +52,21 @@ Status values: **Proposed** (depends on a spike or review), **Accepted**, **Supe
 | [0043](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0043-pcf-fake-and-reference-control.md) | PCF test fake, reference control and PCF-free Web API client | Accepted |
 | [0044](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0044-mcp-write-tools-and-confirmation.md) | MCP write tools with two-step confirmation and the developer toolset | Accepted |
 | [0045](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0045-scaffolding-commands.md) | Scaffolding commands: dvt new | Accepted |
-| [0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md) | ALM commands: export, Dev deploy with lock, push, environment diff | Accepted (live behaviour unverified) |
+| [0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md) | ALM commands: export, Dev deploy with lock, push, environment diff | Accepted |
 | [0047](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0047-container-image-and-infrastructure.md) | Container image and OpenTofu infrastructure skeleton | Accepted |
 | [0048](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0048-hosted-mcp-server-over-http.md) | Hosted MCP server over Streamable HTTP with Entra ID and app-only access | Accepted |
 | [0049](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0049-template-pipelines.md) | CI/CD pipelines of the project template | Accepted |
-| [0050](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0050-configuration-data-tool-cmt-compatible.md) | Configuration data tool (CMT-compatible) | Accepted (live behaviour unverified) |
+| [0050](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0050-configuration-data-tool-cmt-compatible.md) | Configuration data tool (CMT-compatible) | Accepted |
 | [0051](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0051-packaging-nuget-npm-and-dotnet-new-template.md) | Packaging: NuGet, npm, .NET tools and the dotnet new template | Accepted |
 | [0052](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0052-registration-check-source-generator.md) | Registration check source generator | Accepted |
 | [0053](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0053-on-premises-windows-authentication-over-web-api.md) | On-premises Dynamics 365 with Windows authentication over the Web API | Accepted |
 | [0054](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0054-mcp-customizing-tools.md) | MCP customizing tools: ribbon, labels and external values | Accepted |
 | [0055](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0055-mcp-view-tools.md) | MCP tools for system views | Accepted |
+| [0056](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0056-mcp-form-tools.md) | MCP tools for forms, placed where the client renders them | Accepted |
 | [0057](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0057-dev-containers.md) | Dev containers for the repository and the project template | Accepted |
 | [0058](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0058-agent-instructions-in-the-project-template.md) | Instructions for AI coding agents in the project template | Accepted |
 | [0059](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0059-kubernetes-handlers.md) | Kubernetes handlers triggered from Dataverse | Proposed |
+| [0060](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0060-mcp-screenshot-tool.md) | MCP screenshot tool with a headless browser | Accepted |
 
 ## Proposed decisions
 

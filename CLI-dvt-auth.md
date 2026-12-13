@@ -14,7 +14,9 @@ Commands:
 
 All commands accept the [global options](CLI-Reference#global-options) `--json`, `--verbose`, `--no-color`.
 
-> **Live behaviour unverified.** `auth login` and `auth whoami` are unit-tested with substitutes only.
+> **Live verification.** `auth profile add --kind windows` and `auth whoami` were verified by hand against Dynamics
+> 365 CE 9.1 on-premises. `auth login` and the OAuth kinds against Dataverse online are unit-tested with substitutes
+> only.
 
 ## `dvt auth profile`
 
@@ -26,6 +28,18 @@ Manage connection profiles (no secrets are stored).
 | `show <name>`   | Show one connection profile.                                       |
 | `add <name>`    | Add a connection profile; secrets are given as references only.    |
 | `remove <name>` | Remove a connection profile.                                       |
+
+### `dvt auth profile list`
+
+List the connection profiles. No arguments; only the global options.
+
+### `dvt auth profile show <name>`
+
+Show one connection profile. `<name>` is the profile name.
+
+### `dvt auth profile remove <name>`
+
+Remove a connection profile. `<name>` is the profile name.
 
 ### `dvt auth profile add <name>`
 

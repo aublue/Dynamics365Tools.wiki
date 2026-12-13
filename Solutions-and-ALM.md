@@ -12,10 +12,11 @@ Decisions: [0003 repo first](https://github.com/aublue/Dynamics365Tools/blob/mai
 [0046 ALM commands](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md),
 [0049 template pipelines](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0049-template-pipelines.md).
 
-> **Status.** The solution source tools are **preliminary** (verified only on self-made fixtures). Export, deploy,
-> push, lock and environment diff are **live unverified** (ADR 0046): `ExportSolution`, `ImportSolutionAsync` and
-> `StageAndUpgradeAsync` polling, the federated token flow of a real pipeline, `PublishXml` and `ExecuteTransaction`
-> have not run against a real environment yet.
+> **Status.** The solution source tools are **preliminary** (verified only on self-made fixtures). The requests the
+> ALM commands send – `ExportSolution`, `ImportSolutionAsync` with job polling, `PublishXml` and `ExecuteTransaction`
+> – are verified against Dynamics 365 CE 9.1 on-premises by the smoke tests. The commands themselves are **not**
+> verified live yet (ADR 0046): `dvt push`, deploy with the lock in a pipeline, `StageAndUpgradeAsync`, the federated
+> token flow of a real pipeline, PCF registration on import and everything against Dataverse online.
 
 ## Workflow
 

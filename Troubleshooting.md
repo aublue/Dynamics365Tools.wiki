@@ -83,6 +83,16 @@ stable **error key**; search this page for the key.
 | `plugin_trace_tail` returns nothing         | The trace table must be allowed by the access policy (`--allow-tables`).                                                                       |
 | HTTP server does not start                  | A required setting is missing (`DVT_MCP_HTTP_TENANT_ID`, `DVT_MCP_HTTP_AUDIENCE`, `DVT_MCP_HTTP_DATAVERSE_URL`, `DVT_MCP_HTTP_ENVIRONMENT_TYPE`, and a role or scope). |
 | HTTP request refused from a browser         | Requests with an `Origin` header are refused (no CORS).                                                                                        |
+| `customizing.form.placementFailed`          | `update_form` would not render the control at the requested position; the form was not changed. Read the layout with `describe_form` and place by `before`/`after` or the `column`/`row` it reports. |
+| `mcp.customizing.form.typeNotEditable`      | `update_form` changes main, quick create and quick view forms only.                                                                            |
+| `capture_screenshot` is not listed          | Enable the `screenshots` toolset (`--toolsets ...,screenshots`); the hosted HTTP server never offers it.                                      |
+| `browser.firefox.notInstalled`              | Run `d365tools-mcp browser install` once.                                                                                                      |
+| `browser.driver.nodeMissing`                | Install Node.js or set `DVT_BROWSER_NODE` (or `PLAYWRIGHT_NODEJS_PATH`) to its executable.                                                      |
+| `browser.authentication.unsupported`        | Screenshots support on-premises profiles with Windows authentication only.                                                                     |
+| `mcp.screenshot.projectRootMissing`         | `save` needs the project folder; start the server with `--project-root`.                                                                       |
+| `mcp.screenshot.productionBlocked`          | Screenshots of `prod` profiles need `--allow-production-screenshots`.                                                                          |
+| `mcp.screenshot.languageDevOnly`            | A `language` other than the user's switches the user setting and is allowed on `dev` profiles only.                                            |
+| `browser.page.timeout`, `"stable": false`   | The page did not settle in time; raise `timeoutSeconds` (5 to 300).                                                                            |
 
 ## Frontend
 

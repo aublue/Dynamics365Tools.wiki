@@ -44,6 +44,12 @@ examples.
   (prompt-injection defence).
 - The hosted MCP server refuses requests with an `Origin` header (no CORS), limits requests per caller and request
   size, and does not impersonate callers.
+- `capture_screenshot` (stdio server only) always masks the columns the access policy denies and the columns given in
+  `mask`, needs `--allow-production-screenshots` for `prod` profiles, is rate-limited and audited, and routes every
+  request of the page through the server's authenticated client (other hosts are blocked except the icon font CDN).
+  Screenshots can still show personal data the mask does not know (timeline, images, web resources, PCF controls):
+  capture test data and review an image before committing it. Images are not logged
+  ([ADR 0060](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0060-mcp-screenshot-tool.md)).
 
 See [MCP Server – Safeguards](MCP-Server#safeguards) and
 [Connections and Authentication](Connections-and-Authentication#environment-types-and-guards).

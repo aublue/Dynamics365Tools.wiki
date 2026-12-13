@@ -39,6 +39,10 @@ Conventions:
 | `customizing` | [`update_view`](#update_view)                     | write |
 | `customizing` | [`delete_view`](#delete_view)                     | write |
 | `customizing` | [`set_default_view`](#set_default_view)           | write |
+| `customizing` | [`list_forms`](#list_forms)                       | read  |
+| `customizing` | [`describe_form`](#describe_form)                 | read  |
+| `customizing` | [`update_form`](#update_form)                     | write |
+| `screenshots` | [`capture_screenshot`](#capture_screenshot)       | read  |
 
 ## Data toolset
 
@@ -426,3 +430,194 @@ to the developer solution. Round trips: preview 2, write 3, plus 2 per former de
 
 Offline counterpart: [`dvt solution view`](CLI-dvt-solution#dvt-solution-view-folder) lists and checks the views of
 a table in an unpacked solution.
+
+### `list_forms`
+
+Lists the system forms (`systemform`) of a table: id, name, type (main, quickCreate, quickView, card ...), default
+flag, state, and whether a form is managed and customizable. Use `describe_form` for the layout of one form. Round
+trips: 2.
+
+| Parameter | Type   | ✔ | Description |
+| --------- | ------ | - | ----------- |
+| `table`   | string | ✔ | Logical name of the table. |
+| `type`    | string |   | Only forms of this type: `dashboard`, `appointmentBook`, `main`, `miniCampaignBO`, `preview`, `mobileExpress`, `quickView`, `quickCreate`, `dialog`, `taskFlow`, `interactionCentricDashboard`, `card`, `mainInteractionCentric`, `contextualDashboard`, `other`, `mainBackup`, `appointmentBookBackup`, `powerBIDashboard`. |
+
+### `describe_form`
+
+Returns one form as the Unified Interface lays it out on a wide screen: header and footer controls, tabs with their
+column widths, and per section (tabs and sections without a name are named by their id) its layout (`columns`: each
+section column lists its controls from the top, hidden and empty cells take no space; `table`: rows stay aligned,
+used when a cell spans columns), the rendered column count and every control with kind, bound column, label and its
+rendered `column` and `row` (1-based), or `hidden`/`dropped` when it is not shown. Includes an ASCII map of the form
+(`*` required column, `(ro)` read-only) and problems (duplicate ids, cells the client never renders, unknown
+columns). The positions are the ones `update_form` takes in `at.column` and `at.row`. Round trips: 2.
+
+| Parameter | Type          | ✔ | Description |
+| --------- | ------------- | - | ----------- |
+| `form`    | string (uuid) | ✔ | Id of the system form (`systemform`), from `list_forms`. |
+| `tab`     | string        |   | Only this tab (name or id), for large forms; header and footer are left out. |
+| `formXml` | boolean       |   | Also return the raw FormXml. |
+
+ASCII map (the golden test fixture `tests/fixtures/forms/uci-probe-a.map.txt`): `*` marks a required column, `^` a
+row span, a cell that spans two columns is drawn merged, and controls that are not shown are listed below the grid.
+
+```text
+Tab "TabA" (TabA) [50% | 50%]
+  Column 1 (50%)
+    Section "S1" (S1), table layout, 2 columns
+    +------------------------+------------------------+
+    | dtm5_name              | dtm5_code*             |
+    | dtm5_count                                      |
+    | dtm5_rate              | dtm5_score             |
+    | ^                      | dtm5_due               |
+    | dtm5_amount            |                        |
+    |                        | dtm5_website           |
+    | spacer_a               | dtm5_tags              |
+    +------------------------+------------------------+
+    Not shown: dtm5_flag (hidden)
+  Column 2 (50%)
+    Section "S2" (S2), columns layout, 1 column
+    +------------------------+
+    | ownerid*               |
+    | dtm5_notes             |
+    | dtm5_size              |
+    +------------------------+
+```
+
+How the Unified Interface lays out sections (measured on 9.1 on-premises, ADR 0056): a section renders as a
+**table** as soon as any cell (hidden ones included) spans more than one column; hidden cells are then taken out and
+the following cells of the row move left. Otherwise it renders as **columns**: each column lists its visible cells
+from top to bottom, hidden and empty cells take no space, spacers do, and rows do not line up across columns. In both
+modes the `columns` attribute of the section is ignored; the count follows from the cells.
+
+### `update_form`
+
+Changes a main, quick create or quick view form in Dev with a list of operations applied in order. Controls are
+placed `before` or `after` another control (directly above or below it in the same rendered column) or `at` a section
+position (`at.section` with optional `at.column` and `at.row` as `describe_form` reports them; without `row` at the
+end of that column, without `column` at the end of the section). Every placement is checked against the layout the
+Unified Interface renders; otherwise the edit fails with `customizing.form.placementFailed`. Cell ids and unique ids
+are generated, the control class follows the column type, columns must exist and be valid for forms, the last
+control of a required column is only removed with `allowRequired`, events and libraries stay untouched. The preview
+shows each changed section before and after as an ASCII grid, the new positions (`placed`) and the controls that
+moved (`shifted`). Get the layout with `describe_form` first. The form is added to the developer solution (component
+type 60) and the table is published; afterwards export the developer solution with `dvt solution export`. Dev
+profiles only. Round trips: preview 2-3, plus 1 per subgrid; write 3.
+
+| Parameter    | Type          | ✔ | Description |
+| ------------ | ------------- | - | ----------- |
+| `form`       | string (uuid) | ✔ | Id of the system form (`systemform`), from `list_forms`. |
+| `solution`   | string        | ✔ | Unique name of the unmanaged developer solution the form is added to. |
+| `operations` | object[]      | ✔ | The changes (at least one), applied in order; later operations see the result of earlier ones. |
+
+Operations (`op`) and the fields they use:
+
+| `op`            | Fields |
+| --------------- | ------ |
+| `addField`      | `column`; `before`, `after` or `at`; `label`, `showLabel`, `visible` |
+| `addSubgrid`    | `id`, `table`, `view`; `relationship`, `recordsPerPage`; `before`, `after` or `at`; `label` |
+| `addSpacer`     | `before`, `after` or `at` |
+| `moveControl`   | `control`; `before`, `after` or `at` |
+| `removeControl` | `control`; `allowRequired` |
+| `setControl`    | `control`; `label`, `showLabel`, `visible`, `readOnly`, `colSpan`, `rowSpan` |
+| `addSection`    | `name`, `tab`; `tabColumn`, `before`, `after`, `columns`, `label` |
+| `updateSection` | `section`; `label`, `showLabel`, `visible`, `columns` (reflow in reading order) |
+| `moveSection`   | `section`, `tab`; `tabColumn`, `before`, `after` |
+| `removeSection` | `section`; `allowRequired` |
+| `addTab`        | `name`; `widths`, `before`, `after`, `label` |
+| `updateTab`     | `tab`; `label`, `showLabel`, `visible`, `expanded` |
+| `moveTab`       | `tab`; `before`, `after` |
+| `removeTab`     | `tab`; `allowRequired` |
+
+Operation fields (all optional in the schema; the operation decides which ones it needs):
+
+| Field            | Type             | Description |
+| ---------------- | ---------------- | ----------- |
+| `op`             | string           | ✔ One of the operations above. |
+| `column`         | string           | `addField`: logical name of the column to show. |
+| `control`        | string           | `moveControl`, `removeControl`, `setControl`: control id, or the bound column when only one control shows it. |
+| `id`             | string           | `addSubgrid`: control id (a letter, then letters, digits or `_`). |
+| `table`          | string           | `addSubgrid`: logical name of the related table. |
+| `view`           | string (uuid)    | `addSubgrid`: id of a view of that table. |
+| `relationship`   | string           | `addSubgrid`: schema name of the relationship; without it the subgrid shows all records of the view. |
+| `recordsPerPage` | integer          | `addSubgrid`: rows per page, 1 to 250, default 4. |
+| `before`         | string           | Controls: the control the new place is right above. Sections and tabs: the section or tab it goes before. |
+| `after`          | string           | Controls: the control the new place is right below. Sections and tabs: the section or tab it goes after. |
+| `at`             | object           | `{section, column, row}`: `section` (required) is a section name or id, `header` and `footer` for the header and footer; `column` the rendered column of the section, 1-based; `row` the rendered row of that column, 1-based (the controls from there move down). |
+| `label`          | string or object | One text (in the language of the form's labels), or texts by language code (`{"1031": "..."}`); other languages keep theirs. |
+| `showLabel`      | boolean          | Whether the label is shown. |
+| `visible`        | boolean          | Whether the control, section or tab is visible. |
+| `readOnly`       | boolean          | `setControl`: the control is read-only on the form. |
+| `colSpan`        | integer          | `setControl`: columns the cell spans; more than one renders the section as a table. |
+| `rowSpan`        | integer          | `setControl`: rows the cell spans. |
+| `allowRequired`  | boolean          | `removeControl`, `removeSection`, `removeTab`: allow removing the last control of a required column. |
+| `name`           | string           | `addSection`, `addTab`: the new name (a letter, then letters, digits or `_`). |
+| `section`        | string           | `updateSection`, `moveSection`, `removeSection`: section name or id. |
+| `tab`            | string           | `addSection`: tab of the new section; `moveSection`: target tab; `updateTab`, `moveTab`, `removeTab`: the tab (name or id). |
+| `tabColumn`      | integer          | `addSection`, `moveSection`: column of the tab, 1-based, default 1 (ignored with `before` or `after`). |
+| `columns`        | integer          | `addSection`, `updateSection`: number of section columns, 1 to 4; a change reflows the controls in reading order. |
+| `widths`         | integer[]        | `addTab`: widths of the tab columns in percent (1 to 4 entries), summing to 100; default `[100]`. Each column gets an empty section. |
+| `expanded`       | boolean          | `updateTab`: whether the tab starts expanded. |
+
+```json
+{
+  "form": "<form id from list_forms>",
+  "solution": "<developer solution>",
+  "operations": [
+    { "op": "addField", "column": "telephone1", "after": "name" },
+    { "op": "addSection", "name": "billing", "tab": "SUMMARY_TAB", "columns": 2, "label": "Billing" },
+    { "op": "moveControl", "control": "creditlimit", "at": { "section": "billing", "column": 1 } },
+    { "op": "setControl", "control": "accountnumber", "readOnly": true }
+  ]
+}
+```
+
+Offline counterpart: [`dvt solution form`](CLI-dvt-solution#dvt-solution-form-folder) lists and checks the forms of
+a table in an unpacked solution, or prints the map of one form.
+
+## Screenshots toolset
+
+### `capture_screenshot`
+
+Opens a page of the connected environment in a headless browser and returns a PNG image, for documenting work: a
+record or new-record form, one of its tabs, sections or controls (fields, subgrids, PCF and web resource controls), a
+view, a dashboard, a web resource, a custom page or a `main.aspx` page, or the command bar of any of them. Waits until
+the page is stable. Mask columns that show personal data (or use test data). With `save`, the image and a metadata
+file are written to `docs/screenshots` in the project. Reads only; a language other than the user's switches the
+user's interface language for the capture and back (Dev only). Only the stdio server (`d365tools-mcp`) offers this
+tool. Setup, guards and the browser lifecycle: [MCP Server – Screenshots](MCP-Server#screenshots).
+
+| Parameter           | Type     | ✔ | Description |
+| ------------------- | -------- | - | ----------- |
+| `target`            | string   | ✔ | The kind of page: `form`, `view`, `dashboard`, `webResource`, `customPage`, `page`. |
+| `table`             | string   |   | Logical name of the table (form, view). |
+| `id`                | string   |   | Record id of a form; without it the new-record form opens. |
+| `formId`            | string   |   | Form to use instead of the default form. |
+| `viewId`            | string   |   | View to show instead of the default view. |
+| `dashboardId`       | string   |   | System dashboard to show instead of the default one. |
+| `appId`             | string   |   | Model-driven app to open the page in. |
+| `webResource`       | string   |   | Name of the web resource (target `webResource`). |
+| `pageName`          | string   |   | Logical name of the custom page (target `customPage`). |
+| `parameters`        | object   |   | Query parameters of `main.aspx` (target `page`), for example `{"pagetype": "entityrecord", "etn": "..."}`; never another URL, `forceUCI` and `appid` are reserved. |
+| `tab`               | string   |   | Form tab (name) to select and capture. |
+| `section`           | string   |   | Form section (name) to capture; give `tab` when it is not on the first tab. |
+| `control`           | string   |   | Form control (name) to capture: field, subgrid, PCF or web resource control. |
+| `commandBar`        | boolean  |   | Capture the command bar of the page. |
+| `scope`             | string   |   | Image area: `element`, `viewport` or `fullPage`. Default: the named element (tab, section, control, command bar), else the viewport. |
+| `language`          | integer  |   | Language code (LCID) to show the page in; must be provisioned. Default: the user's language. |
+| `width`             | integer  |   | Viewport width in pixels, 640 to 3840. Default 1600. |
+| `height`            | integer  |   | Viewport height in pixels, 480 to 2160. Default 1000. |
+| `timeoutSeconds`    | integer  |   | How long to wait for a stable page, 5 to 300. Default 60. |
+| `mask`              | string[] |   | Logical names of columns whose values are painted black (form fields and grid columns). |
+| `showNotifications` | boolean  |   | Keep the notification banner below the top bar. Default: hidden. |
+| `save`              | boolean  |   | Also write `docs/screenshots/<name>.png` and `<name>.json` to the project (below `--project-root`). |
+| `name`              | string   |   | File name without extension (lowercase letters, digits, `-` and `_`). Default: derived from the target. |
+| `solutions`         | string[] |   | Unique names of solutions whose versions go into the metadata file. |
+
+The response is a short JSON text (relative URL, image size, `stable`, masked columns, saved paths) followed by the
+PNG as MCP image content, scaled down to `--screenshot-budget`; the saved file keeps the full resolution. A page that
+does not settle in time is captured anyway with `"stable": false`.
+
+```json
+{ "target": "form", "table": "account", "id": "<record id>", "tab": "SUMMARY_TAB", "mask": ["telephone1", "emailaddress1"] }
+```

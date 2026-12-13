@@ -18,11 +18,16 @@ ADRs [0020](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0020-m
 [0044](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0044-mcp-write-tools-and-confirmation.md),
 [0048](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0048-hosted-mcp-server-over-http.md),
 [0054](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0054-mcp-customizing-tools.md),
-[0055](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0055-mcp-view-tools.md).
+[0055](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0055-mcp-view-tools.md),
+[0056](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0056-mcp-form-tools.md),
+[0060](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0060-mcp-screenshot-tool.md).
 
-> **Live behaviour unverified.** The stdio server is tested offline against a substituted
-> `IOrganizationServiceAsync2` and an in-process MCP client; the HTTP host runs in process with locally signed
-> tokens. Neither has been run against a real Dataverse environment, a real tenant or real MCP clients yet.
+> **Live verification.** The stdio server is verified against Dynamics 365 CE 9.1 on-premises with Windows
+> authentication by the smoke tests (`npm run test:live`): the customizing tools (ribbon export and import, labels,
+> external values), the view tools, the form tools (with the rendered position of changed controls checked in a
+> browser) and `capture_screenshot` (form, tab, control with mask, view with masked column, command bar, dashboard,
+> German interface). **Not** verified live yet: Dataverse online and the hosted HTTP server with Entra ID (it runs
+> in process with locally signed tokens in the tests). See the [status matrix](Home#status-matrix).
 
 ## Running over stdio
 
@@ -37,6 +42,9 @@ In a project created from the template, `d365tools-mcp` is a local tool (`.confi
 dotnet tool run d365tools-mcp -- --profile dev --toolsets data,metadata,dev,customizing
 ```
 
+`d365tools-mcp browser install` installs the Firefox build of the screenshot tool and ends (see
+[Screenshots](#screenshots)).
+
 Standard output carries only protocol messages. Logs, the audit log and the device code prompt go to standard error.
 Exit codes: `0` when the client closes the connection, `1` when settings, profile or connection fail (the message,
 with its error key, is written to standard error).
@@ -50,7 +58,7 @@ Every option can also be set as an environment variable `DVT_MCP_<NAME>` (upper 
 | Option                      | Default        | Meaning                                                                                                    |
 | --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--profile <name>`          | (required)     | Connection profile.                                                                                        |
-| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`, `customizing`.                                                |
+| `--toolsets <list>`         | `data`         | Enabled toolsets: `data`, `metadata`, `dev`, `customizing`, `screenshots`.                                 |
 | `--allow-write`             | off            | Registers the write tools and opens a write-capable session.                                               |
 | `--allow-production-write`  | off            | Required in addition for profiles with `environmentType: prod`; otherwise the connection guard refuses.    |
 | `--row-limit <n>`           | `50`           | Maximum rows per call, 1 to 5000.                                                                          |
@@ -64,6 +72,13 @@ Every option can also be set as an environment variable `DVT_MCP_<NAME>` (upper 
 | `--metadata-disk-cache`     | off            | Also keeps the live metadata index in `$XDG_CACHE_HOME/d365tools/mcp-metadata/` (user-readable only).      |
 | `--no-query-validation`     | off            | Skips the metadata check of `retrieve` and `retrieve_multiple` (writes are always checked).                |
 | `--write-rate-limit <n>`    | `30`           | Executed writes per session within any minute, 1 to 600. Previews do not count.                            |
+| `--project-root <dir>`             | (none)         | Project folder that `capture_screenshot` saves to (`docs/screenshots/`); without it nothing is saved.      |
+| `--screenshot-budget <n>`          | `800000`       | Largest PNG in a tool response in bytes, 50000 to 5000000; larger screenshots are scaled down.             |
+| `--screenshot-rate-limit <n>`      | `10`           | Screenshots per session within any minute, 1 to 120.                                                       |
+| `--allow-production-screenshots`   | off            | Allows screenshots of profiles with `environmentType: prod`.                                               |
+| `--browser-host-address <ip>`      | (DNS)          | Address the screenshot browser connects to instead of resolving the environment host (labs without DNS).   |
+| `--browser-idle-timeout <seconds>` | `300`          | The screenshot browser closes after this time without a capture, 30 to 3600.                               |
+| `--browser-memory-limit <mb>`      | `1536`         | The screenshot browser restarts after a capture when its processes use more, 256 to 16384 (Linux).         |
 
 **Default denied tables** (free text that often carries prompt injection): `annotation`, `email`,
 `activitymimeattachment`, `post`, `postcomment`. **Default denied columns**: `*password*`, `*secret*`, `*token*`,
@@ -76,7 +91,8 @@ Every option can also be set as an environment variable `DVT_MCP_<NAME>` (upper 
 | `data`        | `retrieve`, `retrieve_multiple`, `whoami`                          | `create`, `update`, `delete`, `associate`, `disassociate`                                                        |
 | `metadata`    | `describe_table`, `search_metadata`, `list_choices`; schema resources | –                                                                                                             |
 | `dev`         | `whoami`, `list_solutions`, `plugin_trace_tail`                    | –                                                                                                                |
-| `customizing` | `describe_labels`, `ribbon_export`, `list_views`, `describe_view`  | `ribbon_import`, `set_labels`, `set_external_values`, `create_view`, `update_view`, `delete_view`, `set_default_view` (Dev profiles only) |
+| `customizing` | `describe_labels`, `ribbon_export`, `list_views`, `describe_view`, `list_forms`, `describe_form` | `ribbon_import`, `set_labels`, `set_external_values`, `create_view`, `update_view`, `delete_view`, `set_default_view`, `update_form` (Dev profiles only) |
+| `screenshots` | `capture_screenshot` (stdio server only)                           | –                                                                                                                |
 
 Read tools carry `readOnlyHint: true`; write tools carry `destructiveHint: true`. Descriptions and input schemas live
 in [`Tools/Definitions/*.json`](https://github.com/aublue/Dynamics365Tools/tree/main/src/tools/D365Tools.Mcp/Tools/Definitions).
@@ -299,6 +315,72 @@ Azure hosting is described with OpenTofu in
 [`infra/`](https://github.com/aublue/Dynamics365Tools/blob/main/infra/README.md) (container app with internal
 ingress, probes on `GET /healthz`). `tofu apply` against a real environment requires explicit human approval.
 
+## Form tools
+
+The `customizing` toolset reads and changes forms (ADR 0056): `list_forms`, `describe_form` and `update_form`
+(parameters and operations in [MCP Tool Reference](MCP-Tool-Reference#list_forms)). What a user sees is not the
+FormXml grid: the Unified Interface has its own layout rules, and a cell that looks right in the XML can end up in
+another column or not be shown at all. The tools therefore work with the **rendered** layout:
+
+- `describe_form` returns every control with its rendered `column` and `row` (1-based), or `hidden`/`dropped`, plus
+  an ASCII map of the form (`*` required, `(ro)` read-only, `^` row span) and problems (duplicate ids, cells the
+  client never renders, unknown columns).
+- `update_form` places controls by intent: `before` or `after` another control (directly above or below it in the
+  same rendered column) or `at` a section position from `describe_form`. After every placement the layout is
+  resolved again; the edit fails with `customizing.form.placementFailed` unless the control renders exactly there.
+- The preview shows each changed section before and after as an ASCII grid, the new positions (`placed`) and the
+  controls that moved (`shifted`). The write uses the same preview, elicitation and confirmation token flow as the
+  other write tools, adds the form to the developer solution and publishes the table.
+- Main, quick create and quick view forms can be changed, on Dev profiles only. There is no raw FormXml write.
+
+The layout rules were measured on 9.1 on-premises at 1600 pixels; the live smoke tests open the changed form in a
+browser and check that every control lies where `describe_form` says. Header and footer edits are supported, but
+their rendering is not checked in the browser. Offline, [`dvt solution form`](CLI-dvt-solution#dvt-solution-form-folder)
+lists and checks the forms of a table in an unpacked solution or prints the map of one form.
+
+## Screenshots
+
+The `screenshots` toolset (ADR 0060) has one read-only tool, [`capture_screenshot`](MCP-Tool-Reference#capture_screenshot),
+offered only by the stdio server; the hosted HTTP server has no browser and never offers it. It is meant for
+documenting work: forms, tabs, sections, controls, views, dashboards, web resources, custom pages and command bars.
+
+**Setup.** The browser is a headless Firefox driven by Playwright (`D365Tools.Browser`):
+
+```bash
+d365tools-mcp browser install        # once: downloads the pinned Firefox build into the Playwright cache
+d365tools-mcp --profile dev --toolsets data,metadata,screenshots --project-root .
+```
+
+- Node.js must be on the machine: `DVT_BROWSER_NODE`, `PLAYWRIGHT_NODEJS_PATH` or `node` on `PATH`.
+- Firefox is installed into `~/.cache/ms-playwright` (or `PLAYWRIGHT_BROWSERS_PATH`); a system Firefox does not
+  work. The Linux libraries Firefox needs (GTK 3, NSS, ALSA and others) are listed by
+  `npx playwright install-deps firefox`.
+- Authentication: on-premises profiles with Windows authentication (ADR 0053). Every request of the page goes through
+  the server's authenticated client; only icon fonts from the Microsoft CDN load directly, all other hosts are
+  blocked. Online profiles are not supported yet and get a clear error.
+
+**Waiting and output.** The tool waits for the page's ready element, then for no running request and no visible
+progress indicator for half a second. A page that does not settle in time is captured anyway with
+`"stable": false`. The response is a short JSON text followed by the PNG, scaled down to `--screenshot-budget`. With
+`save` (and `--project-root`), `docs/screenshots/<name>.png` and `<name>.json` are written; the metadata file names
+the profile, environment type, host and organization (never credentials), the target, solution versions, the commit
+of the project and the UTC time.
+
+**Guards.** Production profiles need `--allow-production-screenshots`; at most `--screenshot-rate-limit` captures per
+minute; every call is audited like other tools. A `language` other than the user's switches the user's interface
+language for the capture and restores it (Dev profiles only). Saving checks that `docs`, `docs/screenshots` and the
+files are not links and stay inside the project root.
+
+**Browser lifecycle.** One browser per server process, started on the first capture, one capture at a time, closed
+after `--browser-idle-timeout` (default 300 s) and restarted when its processes use more than
+`--browser-memory-limit` (default 1536 MB) or after an unexpected failure. `--browser-host-address` connects to a
+fixed address for labs without DNS.
+
+**Personal data.** Columns the access policy denies are always masked; when the primary name column is masked, the
+record title is too. Screenshots can still show personal data in places the mask does not know (timeline, images,
+web resources, PCF controls): use test data, mask the remaining columns with `mask` and review an image before
+committing it. Images are not logged and the audit records no values.
+
 ## On-premises
 
 With a profile of kind `windows`, the stdio server works against Dynamics 365 CE 9.1 on-premises through the Web API
@@ -308,4 +390,5 @@ its app-only kinds. See [On-Premises Dynamics 365](On-Premises-Dynamics-365).
 ## Not yet included
 
 Bulk writes and further developer tools (solution layers, dependencies, plug-in steps, system jobs, form XML,
-environment variables). Forms have no MCP tool yet.
+environment variables). `capture_screenshot` supports on-premises profiles with Windows authentication only; there is
+no `dvt screenshot` command.

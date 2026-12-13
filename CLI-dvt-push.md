@@ -3,7 +3,7 @@
 Upload build outputs to Dev. Both subcommands run only against `dev` profiles (exit code 4 otherwise) and hold the
 [deployment lock](Connections-and-Authentication#deployment-lock) while writing. Design:
 [ADR 0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md)
-(**live behaviour unverified**).
+(**not verified live** yet; see the [status matrix](Home#status-matrix)).
 
 ```text
 dvt push [command] [options]

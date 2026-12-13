@@ -4,8 +4,10 @@ Configuration and reference data in the Configuration Migration (CMT) format. A 
 tool that reads and writes the same files. Library: `D365Tools.ConfigData`. Concepts and file formats:
 [Configuration Data](Configuration-Data).
 
-> **Live behaviour unverified.** Tested against the in-memory organization service and self-made reference files;
-> neither a real Dataverse environment nor the Windows tool has been used yet (ADR 0050).
+> **Live verification.** `export` and `diff` were verified by hand against Dynamics 365 CE 9.1 on-premises (Windows
+> authentication). `import --apply` and Dataverse online are **not** verified live yet. Everything is also tested
+> against the in-memory organization service and self-made reference files; the Windows tool has not been used
+> (ADR 0050).
 
 ```text
 dvt data [command] [options]

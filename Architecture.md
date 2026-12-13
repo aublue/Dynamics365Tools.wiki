@@ -20,6 +20,7 @@ flowchart LR
     MCPHost["D365Tools.Mcp.Host<br/>d365tools-mcp (stdio)"]
     MCPHttp["D365Tools.Mcp.Http<br/>d365tools-mcp-http"]
     MCP["D365Tools.Mcp<br/>tools, safeguards"]
+    Browser["D365Tools.Browser<br/>headless Firefox, screenshots"]
     Conn["D365Tools.Connection<br/>profiles, sign-in, guard"]
     Gen["D365Tools.Generators<br/>i18n, early-bound C#/TS"]
     Sol["D365Tools.Solutions<br/>normalize, version, mapping"]
@@ -48,6 +49,8 @@ flowchart LR
   MCPHost --> MCP
   MCPHttp --> MCP
   MCP --> Conn
+  MCP --> Sol
+  MCP --> Browser
   Alm --> Sol
   Conn --> DV
   Template["Project template<br/>dotnet new dataverse-project"] --> Runtime & Testing
@@ -113,12 +116,13 @@ Notes:
 | ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `D365Tools.Connection`   | CLI, MCP, generators            | Profiles, sign-in providers, secret resolver, token cache, environment guard, redaction, Web API client for on-premises |
 | `D365Tools.Generators`   | `dvt gen`                       | i18n keys and catalogs, early-bound C# and TypeScript from the metadata snapshot                       |
-| `D365Tools.Solutions`    | `dvt solution ...`              | Offline tools for unpacked solution source and zips                                                    |
+| `D365Tools.Solutions`    | `dvt solution ...`, MCP customizing tools | Offline tools for unpacked solution source and zips; ribbon, view and form models (form layout resolver and ASCII map) |
 | `D365Tools.Alm`          | `dvt solution export/deploy`, `push`, `env`, `lock` | Export, Dev deploy under a lock, push of web resources and plug-ins, environment diff |
 | `D365Tools.ConfigData`   | `dvt data ...`                  | Configuration data in Configuration Migration (CMT) format                                             |
 | `D365Tools.Registration` | `dvt plugin manifest`           | Reads registration attributes from a compiled assembly (metadata-only load) and writes the manifest    |
 | `D365Tools.Scaffolding`  | `dvt new ...`                   | Plans and writes new plug-ins, custom APIs, form scripts, i18n keys and PCF controls                   |
 | `D365Tools.Mcp`          | `d365tools-mcp`, `d365tools-mcp-http` | MCP tools, safeguards, formatting, error mapping                                                 |
+| `D365Tools.Browser`      | `capture_screenshot` (stdio server) | Headless Firefox through Playwright on the Unified Interface: page plans, waiting, masking, language switch, image fitting, `d365tools-mcp browser install` |
 
 ## License split
 

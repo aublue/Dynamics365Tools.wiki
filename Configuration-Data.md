@@ -8,9 +8,11 @@ Sources: [D365Tools.ConfigData README](https://github.com/aublue/Dynamics365Tool
 [ADR 0050](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0050-configuration-data-tool-cmt-compatible.md).
 Command reference: [CLI: dvt data](CLI-dvt-data).
 
-> **Live behaviour unverified.** Tested against the in-memory organization service of `D365Tools.Testing.Data` and
-> self-made reference files; neither a real Dataverse environment nor the Windows tool has been used yet. Unverified
-> against the Windows tool and `pac data`: among others the content of `[Content_Types].xml` in the zip.
+> **Live verification.** `dvt data export` and `dvt data diff` were verified by hand against Dynamics 365 CE 9.1
+> on-premises (Windows authentication). **Not** verified live yet: `dvt data import --apply` and Dataverse online.
+> Everything is also tested against the in-memory organization service of `D365Tools.Testing.Data` and self-made
+> reference files. Unverified against the Windows tool and `pac data`: among others the content of
+> `[Content_Types].xml` in the zip.
 
 ## Files
 

@@ -8,10 +8,13 @@ Sources: [D365Tools.Connection README](https://github.com/aublue/Dynamics365Tool
 [ADR 0032](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0032-msal-only-authentication.md),
 [ADR 0053](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0053-on-premises-windows-authentication-over-web-api.md).
 
-> **Live behaviour unverified.** Everything in `D365Tools.Connection` is unit-tested offline (providers against
-> NSubstitute fakes, MSAL adapters against an in-process fake of the identity platform). Sign-in against a real Entra
-> tenant, the libsecret keyring on a desktop session, managed identity on Azure and the connection to a real Dataverse
-> environment have not been verified yet.
+> **Live verification.** The `windows` kind and its Web API client (direct managed NTLM) are verified against
+> Dynamics 365 CE 9.1 on-premises by the smoke tests (WhoAmI, RetrieveVersion, metadata, CRUD, lookups, paging,
+> `$batch`, ExecuteMultiple, ExecuteTransaction, associate, SetState, solution export, import and publish);
+> `dvt auth profile add --kind windows` and `dvt auth whoami` were verified by hand. The OAuth kinds are unit-tested
+> offline only (NSubstitute fakes, an in-process fake of the identity platform): sign-in against a real Entra tenant,
+> the libsecret keyring on a desktop session, managed identity on Azure and the connection to Dataverse online have
+> not been verified yet.
 
 ## Profiles
 

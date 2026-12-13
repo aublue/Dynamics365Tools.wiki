@@ -13,8 +13,11 @@ Every option on these pages is copied from the CLI help snapshots in
 `dvt <command> --help` shows the same text. Background:
 [D365Tools.Cli README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Cli/README.md).
 
-> **Live behaviour unverified.** `auth login` and `auth whoami` are unit-tested with substitutes only. The ALM and
-> data commands are tested against substitutes and in-memory services (ADR 0046, ADR 0050).
+> **Live verification.** Verified by hand against Dynamics 365 CE 9.1 on-premises with Windows authentication:
+> `auth profile add --kind windows`, `auth whoami`, `data export` and `data diff`. **Not** verified live yet:
+> `auth login` and the OAuth kinds, `push`, `solution deploy` with the lock in a pipeline, `data import --apply`
+> and Dataverse online. Everything is also tested against substitutes and in-memory services (ADR 0046, ADR 0050).
+> See the [status matrix](Home#status-matrix).
 
 ## Command groups
 

@@ -8,9 +8,10 @@ Source: <https://github.com/aublue/Dynamics365Tools> · Main README:
 [README.md](https://github.com/aublue/Dynamics365Tools/blob/main/README.md)
 
 > **Status.** The building blocks below exist in the repository and are covered by offline tests (fakes,
-> substitutes, in-process hosts). Most of the parts that talk to a real Dataverse environment are marked
-> **live behaviour unverified** in their own READMEs. Nothing has been published to NuGet or npm yet; the packages
-> are built locally with `npm run pack:all`. See the [status matrix](#status-matrix).
+> substitutes, in-process hosts). The tools are verified live against Dynamics 365 CE 9.1 on-premises with Windows
+> authentication (Web API client, `dvt` connection and data commands, MCP customizing, view, form and screenshot
+> tools); Dataverse online is not verified yet. Nothing has been published to NuGet or npm yet; the packages are
+> built locally with `npm run pack:all`. See the [status matrix](#status-matrix).
 
 ## Goals
 
@@ -42,27 +43,30 @@ Source: <https://github.com/aublue/Dynamics365Tools> · Main README:
 
 ## Status matrix
 
-Statuses are taken from the READMEs and ADRs in the repository. "Offline-tested" means unit and integration tests
-against fakes, substitutes or in-process hosts; "live unverified" means the README or ADR states that it has not yet
-run against a real tenant or Dataverse environment.
+Every component is implemented and covered by offline tests (unit and integration tests against fakes, substitutes
+or in-process hosts) unless marked otherwise. "Verified" means it ran against a real **Dynamics 365 CE 9.1
+on-premises** organization with Windows authentication: either through the opt-in smoke tests in
+`tests/integration/D365Tools.OnPremises.Smoke` (`npm run test:live`, see
+[On-Premises Dynamics 365](On-Premises-Dynamics-365#live-smoke-tests)) or by hand. **Nothing has been verified against
+Dataverse online yet.**
 
-| Component                                                                 | State                                                                                       | Source                                                                                                                         |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Connection profiles and sign-in (`D365Tools.Connection`)                  | Implemented, offline-tested, **live unverified**                                            | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Connection/README.md)                       |
-| CLI `dvt`                                                                 | Implemented; `auth login`/`auth whoami` **live unverified**                                 | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Cli/README.md)                              |
-| MCP server over stdio (`d365tools-mcp`)                                   | Implemented, offline-tested, **live unverified**                                            | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Mcp/README.md)                              |
-| Hosted MCP server over HTTP (`d365tools-mcp-http`)                        | Implemented, in-process tests, **live unverified**                                          | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Mcp.Http/README.md)                         |
-| ALM commands (export, deploy, push, lock, env diff)                       | Implemented, ADR 0046 "Accepted (live behaviour unverified)"                                | [ADR 0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md)            |
-| Configuration data (`dvt data`)                                           | Implemented, ADR 0050 "Accepted (live behaviour unverified)"                                | [ADR 0050](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0050-configuration-data-tool-cmt-compatible.md)      |
-| Solution source tools (`normalize`, `version`, `mapping`, `normalize-zip`) | Implemented, **preliminary**: verified only on self-made fixtures                           | [ADR 0038](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0038-solution-source-normalization-and-pack-mapping.md) |
-| Plug-in runtime, analyzers, registration check generator                  | Implemented and tested                                                                      | [ADR 0041](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0041-plugin-registration-attributes-and-manifest.md), [ADR 0052](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0052-registration-check-source-generator.md) |
-| Unified validation (Jint)                                                 | Implemented; sandbox smoke test still open                                                  | [ADR 0042](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0042-unified-validation-runtime.md)                  |
-| Form runtime and `@d365tools/*` packages                                  | Implemented; no client-side member verified against a real environment yet                  | [Client API coverage](https://github.com/aublue/Dynamics365Tools/blob/main/docs/client-api-coverage.md)                       |
-| Code generators (i18n, early-bound C# and TypeScript)                     | Implemented; snapshot format designed from public documentation                             | [ADR 0031](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0031-metadata-snapshot-and-early-bound.md)           |
-| On-premises 9.1 with Windows authentication                               | Implemented; opt-in live smoke tests (`npm run test:live`)                                  | [ADR 0053](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0053-on-premises-windows-authentication-over-web-api.md) |
-| Project template and packaging                                            | Implemented; checked end to end by `npm run pack:smoke` (nightly); nothing published        | [ADR 0051](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0051-packaging-nuget-npm-and-dotnet-new-template.md) |
-| Dev containers                                                            | Implemented; images built nightly                                                           | [ADR 0057](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0057-dev-containers.md)                              |
-| Kubernetes handlers                                                       | **Proposed** – concept only, no code                                                        | [ADR 0059](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0059-kubernetes-handlers.md)                         |
+| Component | 9.1 on-premises (Windows authentication) | Dataverse online | Source |
+| --------- | ---------------------------------------- | ---------------- | ------ |
+| Connection profiles and sign-in (`D365Tools.Connection`) | **Verified** on-prem: `windows` kind with the Web API client (direct managed NTLM) – WhoAmI, RetrieveVersion, metadata, CRUD, lookups, paging, `$batch`, ExecuteMultiple, ExecuteTransaction, associate, SetState, solution export/import/publish (smoke tests) | OAuth kinds (Entra ID sign-in, keyring, managed identity) not verified | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Connection/README.md) |
+| CLI `dvt` | **Verified** by hand: `auth profile add --kind windows`, `auth whoami`, `data export`, `data diff` | `auth login` not verified | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Cli/README.md) |
+| MCP server over stdio (`d365tools-mcp`) | **Verified** (smoke tests): customizing tools (ribbon export/import, labels, external values), view tools, form tools with browser position check, `capture_screenshot` (form, tab, control, mask, view, command bar, dashboard, German) | Not verified | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Mcp/README.md) |
+| Hosted MCP server over HTTP (`d365tools-mcp-http`) | Not applicable (app-only Entra ID) | Not verified (in-process tests only) | [README](https://github.com/aublue/Dynamics365Tools/blob/main/src/tools/D365Tools.Mcp.Http/README.md) |
+| ALM commands (export, deploy, push, lock, env diff) | Underlying requests verified (solution export, import, publish); `dvt push` and deploy with the lock in a pipeline **not verified** | Not verified | [ADR 0046](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0046-alm-export-deploy-lock-push-diff.md) |
+| Configuration data (`dvt data`) | **Verified** by hand: `data export`, `data diff`; `data import --apply` **not verified** | Not verified | [ADR 0050](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0050-configuration-data-tool-cmt-compatible.md) |
+| Solution source tools (`normalize`, `version`, `mapping`, `normalize-zip`) | Offline tools; **preliminary**: verified only on self-made fixtures | – | [ADR 0038](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0038-solution-source-normalization-and-pack-mapping.md) |
+| Plug-in runtime, analyzers, registration check generator | Offline-tested | Offline-tested | [ADR 0041](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0041-plugin-registration-attributes-and-manifest.md), [ADR 0052](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0052-registration-check-source-generator.md) |
+| Unified validation (Jint) | Jint inside the plug-in sandbox **not verified** | Not verified | [ADR 0042](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0042-unified-validation-runtime.md) |
+| Form runtime and `@d365tools/*` packages | Offline-tested against the `Xrm` fake; see the client API coverage | Offline-tested | [Client API coverage](https://github.com/aublue/Dynamics365Tools/blob/main/docs/client-api-coverage.md) |
+| PCF controls | Registration on solution import **not verified** | Not verified | [ADR 0043](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0043-pcf-fake-and-reference-control.md) |
+| Code generators (i18n, early-bound C# and TypeScript) | Offline; snapshot format designed from public documentation | Offline | [ADR 0031](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0031-metadata-snapshot-and-early-bound.md) |
+| Project template and packaging | Checked end to end by `npm run pack:smoke` (nightly); nothing published | – | [ADR 0051](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0051-packaging-nuget-npm-and-dotnet-new-template.md) |
+| Dev containers | Images built nightly | – | [ADR 0057](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0057-dev-containers.md) |
+| Kubernetes handlers | **Proposed** – concept only, no code | – | [ADR 0059](https://github.com/aublue/Dynamics365Tools/blob/main/docs/adr/0059-kubernetes-handlers.md) |
 
 ## Where to start
 

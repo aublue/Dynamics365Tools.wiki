@@ -112,9 +112,14 @@ Golden rules (summary of `AGENTS.md`):
 9. Generated files are never edited by hand.
 10. Rules are enforced by tools; fix the cause instead of suppressing findings.
 
-**Drift check:** `tools/repo-checks` (a unit test in `check:fast` and `check:full`) verifies every `dvt` command and
-option, npm script, MCP option and tool, analyzer id, package and path that the agent docs name, the line limits, and
-that the adapters only point to `AGENTS.md`.
+**Drift check:** `tools/repo-checks/src/agent-docs.ts` (a unit test, so part of `check:fast` and `check:full`) parses
+the code spans of every agent doc and checks `dvt` commands and options against the CLI help snapshots, npm scripts
+against the packed root `package.json` and the workspaces, `d365tools-mcp` options, toolsets and tool names against
+the MCP server README and tool definitions, analyzer ids against the release tracking files, `@d365tools/*` names
+against the npm packages, and paths against the packed template. It also checks the line limits, that the adapters
+only point to `AGENTS.md`, and the MCP configurations (local tool, known options and toolsets, no write options, no
+secrets). Gates the template does not wire yet (mutation testing, the complexity limit) are stated as rules, not as
+commands.
 
 ## Dev container
 

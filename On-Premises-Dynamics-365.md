@@ -74,6 +74,20 @@ against a real server when these variables are set; otherwise they are skipped:
 The tests **create and delete records and import a small solution**, so use a development organization only. They are
 not part of `check:full`. The dev container forwards the three variables from the host.
 
+What they cover:
+
+| Area                    | Smoke tests                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web API client          | WhoAmI and RetrieveVersion; RetrieveEntity, RetrieveMetadataChanges (index and delta), RetrieveOptionSet; CRUD with typed values; stale row version; lookups, link entities, aliased values and clearing; paging and long queries; ExecuteMultiple; ExecuteTransaction rollback; associate and disassociate; SetState; unmanaged solution export and `ImportSolutionAsync`; translated error for an unsupported request |
+| MCP customizing tools   | Ribbon export and import round trip; labels in German and back; external values of local and global choices                                                         |
+| MCP view tools          | Create, edit, default, copy and delete a view, then restore                                                                                                         |
+| MCP form tools          | Change the main form through `update_form`; with `D365T_LIVE_BROWSER`, open it in Firefox and check that every control renders where `describe_form` says           |
+| MCP `capture_screenshot` | With `D365T_LIVE_BROWSER`: record form, tab, control with mask, view with masked column, command bar, default dashboard, form in German (user language restored)     |
+
+The MCP tests expect a prepared test table and developer solution in the organization (see the test sources). More
+optional variables: `D365T_LIVE_BROWSER` (run the browser checks), `D365T_LIVE_HOST_ADDRESS` (address of the host for
+labs without DNS) and `D365T_LIVE_SCREENSHOTS` (folder for screenshots, page markup and measured boxes).
+
 ## Scope and limits
 
 - Only 9.1 with Windows authentication (NTLM or Negotiate on IIS) is covered. Claims-based (IFD/ADFS) on-premises

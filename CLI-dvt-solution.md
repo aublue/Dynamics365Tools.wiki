@@ -16,13 +16,16 @@ Commands:
   normalize-zip <zip>  Make a solution zip byte-reproducible.
   ribbon <folder>      Show the ribbon of a table in an unpacked solution, or check a RibbonDiffXml file and write it there.
   view <folder>        List and check the system views of a table in an unpacked solution, or show one view.
+  form <folder>        List and check the forms of a table in an unpacked solution, or show the layout of one form as a map.
   export <solution>    Check the build, export a developer solution from Dev, unpack, normalize and update the repository folder.
   deploy <source>      Pack a developer solution with the build outputs and import it into Dev, holding the deployment lock; with --environment-url, import a managed zip from a pipeline.
 ```
 
 > **Preliminary.** The offline solution tools were verified only on self-made fixtures (a minimal solution unpacked
 > by pac 2.16.1 and hand-made variants). Review the first normalization diff of a real export with care.
-> `export` and `deploy` are **live unverified** (ADR 0046).
+> The requests behind `export` and `deploy` (solution export, `ImportSolutionAsync`, publish) are verified against
+> Dynamics 365 CE 9.1 on-premises by the smoke tests; `deploy` with the lock in a pipeline and every path against
+> Dataverse online are **not** verified live yet (see the [status matrix](Home#status-matrix)).
 
 ## Offline commands
 
@@ -110,6 +113,23 @@ List and check the system views of a table in an unpacked solution (structure on
 
 ```bash
 dotnet tool run dvt -- solution view solutions/Main --table account
+```
+
+### `dvt solution form <folder>`
+
+List and check the forms of a table in an unpacked solution, or show the layout of one form as a map. It reads
+`Entities/<table>/FormXml/<type>/*.xml`, lists the forms with their problems (duplicate ids and cells the client
+never renders; there is no metadata offline) and fails when one has a problem, or prints the ASCII map of one form
+in the format of the MCP tool [`describe_form`](MCP-Tool-Reference#describe_form) (ADR 0056).
+
+| Option            | Required | Meaning                                |
+| ----------------- | -------- | -------------------------------------- |
+| `--table <table>` | yes      | The table logical name.                |
+| `--form <form>`   |          | The id or name of one form to show.    |
+
+```bash
+dotnet tool run dvt -- solution form solutions/Main --table account
+dotnet tool run dvt -- solution form solutions/Main --table account --form "Account"
 ```
 
 ## Commands against Dev
